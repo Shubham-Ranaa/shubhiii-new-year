@@ -18,6 +18,15 @@ Open **http://localhost:5173** in Chrome. Press **📷 Your photo** to turn any 
 
 No Node.js? In VS Code, install the **Live Server** extension, right-click `index.html` and choose *Open with Live Server*.
 
+## Phone shake
+
+After the photo and bloom message appear, touch-screen phones show a small
+**“Shake your phone for a little flower shower”** toast. Shake twice for 42 softly
+falling flowers. A cooldown prevents accidental repeats, and shake is ignored while
+the letter is open. iPhone asks for motion access after the **Show** tap; motion
+sensors need HTTPS on a deployed site (or localhost). Desktop and reduced-motion
+users do not get the prompt.
+
 ## Make it yours
 - Flower colours: edit `FLOWER_COLOURS`; the heart's border colour is `RIM_COLOUR`.
 - More flowers: raise `FLOWERS` (inside the heart) or `MEADOW` (around it).

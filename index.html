@@ -394,6 +394,45 @@
     .love-letter.is-reading .ink-char { animation-delay: 0ms !important; animation-duration: .01ms !important; }
   }
 
+  /* A tiny, touch-only hint and a gentle shower when the phone is shaken. */
+  .motion-toast {
+    position: fixed; left: 50%; bottom: max(115px, calc(env(safe-area-inset-bottom) + 100px)); z-index: 30;
+    display: flex; align-items: center; gap: 9px; width: max-content; max-width: calc(100vw - 38px);
+    padding: 10px 15px 10px 11px; border: 1px solid rgba(255, 215, 226, .26); border-radius: 999px;
+    color: #ffedf5; background: rgba(31, 13, 35, .87); backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .08);
+    font: 500 11px/1.4 Montserrat, system-ui, sans-serif; letter-spacing: .015em;
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, 12px) scale(.96);
+    transition: opacity .4s ease, transform .5s cubic-bezier(.16, 1, .3, 1), visibility .5s;
+  }
+  .motion-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+  .motion-phone { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; color: #ffd2e4; }
+  .motion-phone svg { width: 24px; height: 24px; overflow: visible; }
+  .motion-toast.is-visible .motion-phone { animation: phone-wiggle 1.3s ease-in-out 2; }
+  .shake-shower { position: fixed; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; }
+  .shower-petal { position: absolute; top: -45px; left: var(--x); opacity: 0; animation: shower-fall var(--fall-time) cubic-bezier(.25, .1, .62, .8) var(--delay) forwards; }
+  .shower-bloom {
+    display: block; color: var(--colour); font-size: var(--size); line-height: 1;
+    text-shadow: 0 0 7px currentColor, 0 0 16px rgba(255, 207, 231, .22);
+    animation: shower-sway var(--sway-time) ease-in-out var(--delay) infinite alternate;
+  }
+  @keyframes phone-wiggle { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-13deg); } 44% { transform: rotate(12deg); } 65% { transform: rotate(-7deg); } 82% { transform: rotate(5deg); } }
+  @keyframes shower-fall {
+    0% { opacity: 0; transform: translate3d(0, -5vh, 0); }
+    12% { opacity: var(--alpha); }
+    76% { opacity: var(--alpha); }
+    100% { opacity: 0; transform: translate3d(var(--drift), 116vh, 0); }
+  }
+  @keyframes shower-sway {
+    0% { transform: translateX(calc(var(--sway) * -1)) rotate(var(--start-spin)) scaleX(.72); }
+    50% { transform: translateX(0) rotate(25deg) scaleX(1); }
+    100% { transform: translateX(var(--sway)) rotate(var(--end-spin)) scaleX(.62); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-phone { animation: none !important; }
+    .shower-petal, .shower-bloom { animation: none !important; }
+  }
+
   .flower-burst { position: fixed; z-index: 10; width: 0; height: 0; pointer-events: none; }
   .burst-ring {
     position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%;
@@ -436,6 +475,13 @@
     <span class="letter-button-copy"><strong>A LETTER FOR YOU</strong><small>open it slowly, with a smile</small></span>
   </button>
 </div>
+<div class="motion-toast" id="motion-toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true">
+  <span class="motion-phone" aria-hidden="true">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="7" y="3" width="12" height="20" rx="3"></rect><path d="M11 6h4M11 19h4M3.5 9a8 8 0 0 0 0 8M22.5 9a8 8 0 0 1 0 8"></path></svg>
+  </span>
+  <span id="motion-toast-text"></span>
+</div>
+<div class="shake-shower" id="shake-shower" aria-hidden="true"></div>
 <div class="love-letter" id="love-letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" aria-hidden="true" hidden>
   <div class="letter-backdrop" aria-hidden="true"></div>
   <div class="letter-ambience" id="letter-ambience" aria-hidden="true"></div>
@@ -793,11 +839,13 @@ function revealLetterInvitation() {
   letterShell.classList.add('is-visible');
   letterShell.setAttribute('aria-hidden', 'false');
   openLetterButton.tabIndex = 0;
+  armShakeExperience();
 }
 function hideLetterInvitation() {
   letterShell.classList.remove('is-visible');
   letterShell.setAttribute('aria-hidden', 'true');
   openLetterButton.tabIndex = -1;
+  disarmShakeExperience();
 }
 function makeLetterAmbience() {
   const layer = document.getElementById('letter-ambience');
@@ -867,6 +915,106 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Tab') { event.preventDefault(); letterClose.focus({ preventScroll: true }); }
 });
 
+// Touch-only flower shower. iOS asks for motion access directly from the Show tap;
+// Android starts listening without a prompt. Two deliberate movements, not one bump, trigger it.
+const motionToast = document.getElementById('motion-toast');
+const motionToastText = document.getElementById('motion-toast-text');
+const showerLayer = document.getElementById('shake-shower');
+const isTouchDevice = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+let motionStatus = 'idle', shakeArmed = false, shakeHintShown = false;
+let previousMotion = null, lastStrongMotionAt = 0, lastShakeAt = 0, motionToastTimer = 0;
+
+function showMotionToast(message, duration = 6500) {
+  clearTimeout(motionToastTimer);
+  motionToastText.textContent = message;
+  motionToast.classList.add('is-visible');
+  motionToast.setAttribute('aria-hidden', 'false');
+  motionToastTimer = setTimeout(() => {
+    motionToast.classList.remove('is-visible');
+    motionToast.setAttribute('aria-hidden', 'true');
+  }, duration);
+}
+function hideMotionToast() {
+  clearTimeout(motionToastTimer);
+  motionToast.classList.remove('is-visible');
+  motionToast.setAttribute('aria-hidden', 'true');
+}
+async function prepareShakeExperience() {
+  if (!isTouchDevice || matchMedia('(prefers-reduced-motion: reduce)').matches || !('DeviceMotionEvent' in window)) { motionStatus = 'unsupported'; return; }
+  if (motionStatus !== 'idle') return;
+  motionStatus = 'pending';
+  try {
+    const permission = typeof DeviceMotionEvent.requestPermission === 'function'
+      ? await DeviceMotionEvent.requestPermission() : 'granted';
+    motionStatus = permission === 'granted' ? 'ready' : 'denied';
+    if (motionStatus === 'ready') addEventListener('devicemotion', detectPhoneShake, { passive: true });
+  } catch { motionStatus = 'denied'; }
+  if (shakeArmed) armShakeExperience();
+}
+function armShakeExperience() {
+  if (!isTouchDevice || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  shakeArmed = true;
+  if (motionStatus === 'ready' && !shakeHintShown) {
+    shakeHintShown = true;
+    showMotionToast('Shake your phone for a little flower shower ✿');
+  } else if (motionStatus === 'denied') {
+    showMotionToast('Motion access is off — enable it to shake for flowers.', 5500);
+  }
+}
+function disarmShakeExperience() {
+  shakeArmed = false; previousMotion = null; lastStrongMotionAt = 0;
+  hideMotionToast();
+  showerLayer.replaceChildren();
+}
+function detectPhoneShake(event) {
+  const a = event.accelerationIncludingGravity;
+  if (!a || !shakeArmed || !letterDialog.hidden) return;
+  const now = performance.now();
+  if (lastShakeAt && now - lastShakeAt < 7000) return;
+  const current = { x: a.x || 0, y: a.y || 0, z: a.z || 0, time: now };
+  if (!previousMotion || now - previousMotion.time > 450) { previousMotion = current; return; }
+  if (now - previousMotion.time < 140) return;
+  const force = Math.abs(current.x - previousMotion.x) + Math.abs(current.y - previousMotion.y) + Math.abs(current.z - previousMotion.z);
+  previousMotion = current;
+  if (force > 27) {
+    if (now - lastStrongMotionAt < 650) {
+      lastShakeAt = now; lastStrongMotionAt = 0; previousMotion = null;
+      makeShakeShower();
+    } else lastStrongMotionAt = now;
+  }
+}
+function makeShakeShower() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  showerLayer.replaceChildren();
+  const symbols = ['✿', '❀', '✾', '❁'];
+  const colours = ['#ffd6e8', '#ff9fc9', '#ffe5b8', '#e5c2ff', '#fff8ee', '#f3b8db'];
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < 42; i++) {
+    const petal = document.createElement('span');
+    const bloom = document.createElement('span');
+    const duration = 5.2 + Math.random() * 2;
+    const delay = Math.random() * .75;
+    petal.className = 'shower-petal'; bloom.className = 'shower-bloom';
+    bloom.textContent = symbols[i % symbols.length];
+    bloom.style.setProperty('--colour', colours[i % colours.length]);
+    bloom.style.setProperty('--size', `${12 + Math.random() * 16}px`);
+    bloom.style.setProperty('--sway', `${18 + Math.random() * 39}px`);
+    bloom.style.setProperty('--start-spin', `${Math.random() * 120 - 60}deg`);
+    bloom.style.setProperty('--end-spin', `${150 + Math.random() * 240}deg`);
+    bloom.style.setProperty('--sway-time', `${.85 + Math.random() * 1.15}s`);
+    petal.style.setProperty('--x', `${Math.random() * 100}%`);
+    petal.style.setProperty('--drift', `${Math.random() * 150 - 75}px`);
+    petal.style.setProperty('--alpha', (.68 + Math.random() * .3).toFixed(2));
+    petal.style.setProperty('--fall-time', `${duration}s`);
+    petal.style.setProperty('--delay', `${delay}s`);
+    bloom.style.setProperty('--delay', `${delay}s`);
+    petal.appendChild(bloom); fragment.appendChild(petal);
+    setTimeout(() => petal.remove(), (duration + delay + .2) * 1000);
+  }
+  showerLayer.appendChild(fragment);
+  showMotionToast('A little extra bloom, just for you ✿', 3800);
+}
+
 // A short floral burst leaves the button as the portrait starts assembling.
 function flowerBurst(origin) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -897,6 +1045,7 @@ function flowerBurst(origin) {
 }
 showButton.onclick = () => {
   if (!defaultPhoto.complete || !defaultPhoto.naturalWidth) return;
+  prepareShakeExperience();
   const shell = document.getElementById('show-shell');
   flowerBurst(shell);
   shell.style.display = 'none';
