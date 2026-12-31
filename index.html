@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  body { position: fixed; inset: 0; overscroll-behavior: none; }
+  body > canvas { position: fixed; inset: 0; display: block; }
+  .love-letter[hidden] { display: none !important; }
   #ui { position: fixed; left: 12px; top: 12px; z-index: 2; display: flex; gap: 8px; }
   button, label { background: #1b0f1f; color: #ffc6e6; border: 1px solid #5a2b52; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
   input { display: none; }
@@ -394,20 +397,79 @@
     .love-letter.is-reading .ink-char { animation-delay: 0ms !important; animation-duration: .01ms !important; }
   }
 
+  /* The live relationship timer: a small piece of forever beside the portrait. */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .together-timer {
+    position: relative; left: auto; bottom: auto; z-index: 1; flex: 0 0 auto;
+    box-sizing: border-box; width: 100%; min-width: 0; margin: 30px 0 5px; padding: 19px 25px 17px; overflow: hidden; isolation: isolate;
+    border: 1px solid rgba(255, 211, 222, .32); border-radius: 24px;
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(237, 169, 197, .16), transparent 53%),
+      radial-gradient(ellipse at 95% 100%, rgba(255, 209, 145, .1), transparent 50%),
+      linear-gradient(135deg, rgba(32, 13, 34, .9), rgba(43, 18, 38, .78));
+    backdrop-filter: blur(19px) saturate(1.15);
+    box-shadow: 0 20px 65px rgba(0, 0, 0, .5), inset 0 1px rgba(255, 239, 218, .16), 0 0 40px rgba(224, 125, 165, .08);
+    color: #fff4eb; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(18px) scale(.97);
+    transition: opacity .9s ease, transform 1s cubic-bezier(.16, 1, .3, 1), visibility .9s;
+  }
+  .together-timer.is-visible { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+  .together-timer::before {
+    content: ''; position: absolute; inset: -70% -25%; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 41%, rgba(255, 231, 215, .09) 49%, transparent 57%);
+    transform: translateX(-45%); animation: timer-glimmer 7s ease-in-out infinite;
+  }
+  .together-timer::after {
+    content: ''; position: absolute; inset: 5px; z-index: -1; pointer-events: none;
+    border: 1px solid rgba(255, 226, 211, .08); border-radius: 19px;
+  }
+  .timer-heading { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .timer-heading h2 { margin: 0; color: #edc6d6; font: 500 10px/1.2 Montserrat, sans-serif; letter-spacing: .29em; text-transform: uppercase; }
+  .timer-heart { width: 19px; height: 19px; color: #e4a0b8; filter: drop-shadow(0 0 7px rgba(235, 144, 183, .65)); animation: timer-heartbeat 2.5s ease-in-out infinite; }
+  .timer-heart path { fill: currentColor; }
+  .timer-date { display: block; margin: 8px 0 17px; color: #c59bad; font: 500 9px/1.4 Montserrat, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+  .timer-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .timer-unit { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 7px; }
+  .timer-unit:not(:first-child)::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 6px; width: 1px; background: linear-gradient(transparent, rgba(234, 183, 201, .23), transparent); }
+  .timer-value {
+    display: inline-block; min-width: 1.5ch; color: #fff6eb; font: 500 32px/.95 'Cormorant Garamond', Georgia, serif;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(250, 194, 214, .18);
+  }
+  .timer-value.timer-tick { animation: timer-tick .5s cubic-bezier(.16, 1, .3, 1); }
+  .timer-unit small { color: #bd93a8; font: 500 8px/1 Montserrat, sans-serif; letter-spacing: .17em; text-transform: uppercase; }
+  .timer-footer { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 17px; }
+  .timer-footer b { color: #d6a0b8; font: 500 10px/1 Montserrat, sans-serif; letter-spacing: .08em; }
+  .timer-footer span { color: #e6c3d1; font: 500 17px/1 'Great Vibes', cursive; }
+  .timer-diamond { color: #e4c49d; font-size: 9px; }
+  @keyframes timer-tick { 0% { opacity: .25; transform: translateY(6px) scale(.88); filter: blur(3px); } 70% { opacity: 1; transform: translateY(-1px) scale(1.04); filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes timer-glimmer { 0%, 30% { transform: translateX(-45%); } 68%, 100% { transform: translateX(45%); } }
+  @keyframes timer-heartbeat { 0%, 45%, 100% { transform: scale(1); } 12% { transform: scale(1.16); } 24% { transform: scale(.98); } }
+  @media (max-width: 700px) {
+    .together-timer { margin: 27px 0 3px; padding: 17px 12px 15px; border-radius: 21px; }
+    .timer-heading h2 { font-size: 9px; letter-spacing: .23em; }
+    .timer-date { margin-bottom: 15px; font-size: 8px; }
+    .timer-value { font-size: 29px; }
+    .timer-unit { padding: 0 3px; gap: 6px; }
+    .timer-unit small { font-size: 7px; letter-spacing: .08em; }
+    .timer-footer { margin-top: 14px; flex-wrap: wrap; gap: 5px; }
+    .timer-footer span { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .together-timer::before, .timer-heart, .timer-value.timer-tick { animation: none !important; }
+  }
+
   /* A tiny, touch-only hint and a gentle shower when the phone is shaken. */
   .motion-toast {
-    position: fixed; left: 50%; bottom: max(115px, calc(env(safe-area-inset-bottom) + 100px)); z-index: 30;
-    display: flex; align-items: center; gap: 9px; width: max-content; max-width: calc(100vw - 38px);
-    padding: 10px 15px 10px 11px; border: 1px solid rgba(255, 215, 226, .26); border-radius: 999px;
-    color: #ffedf5; background: rgba(31, 13, 35, .87); backdrop-filter: blur(14px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .08);
-    font: 500 11px/1.4 Montserrat, system-ui, sans-serif; letter-spacing: .015em;
-    opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, 12px) scale(.96);
-    transition: opacity .4s ease, transform .5s cubic-bezier(.16, 1, .3, 1), visibility .5s;
+    display: none; align-items: center; gap: 4px; width: auto; max-width: 156px; margin: 0; padding: 0;
+    border: 0; border-radius: 0; color: #ecc4d5; background: none; box-shadow: none;
+    font: 500 9px/1.25 Montserrat, sans-serif; letter-spacing: .015em;
+    opacity: 0; visibility: hidden; pointer-events: none; transform: none;
+    transition: opacity .25s ease, visibility .25s;
   }
-  .motion-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
-  .motion-phone { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; color: #ffd2e4; }
-  .motion-phone svg { width: 24px; height: 24px; overflow: visible; }
+  .motion-toast.is-visible { display: flex; opacity: 1; visibility: visible; transform: none; }
+  #open-letter.has-motion-toast .letter-button-copy > small { display: none; }
+  .motion-phone { display: grid; place-items: center; flex: 0 0 10px; width: 10px; height: 10px; color: #ffd2e4; }
+  .motion-phone svg { width: 10px; height: 10px; overflow: visible; }
   .motion-toast.is-visible .motion-phone { animation: phone-wiggle 1.3s ease-in-out 2; }
   .shake-shower { position: fixed; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; }
   .shower-petal { position: absolute; top: -45px; left: var(--x); opacity: 0; animation: shower-fall var(--fall-time) cubic-bezier(.25, .1, .62, .8) var(--delay) forwards; }
@@ -472,14 +534,13 @@
         <path d="m4 17.8 5.3-4.3M20 17.8l-5.3-4.3"></path>
       </svg>
     </span>
-    <span class="letter-button-copy"><strong>A LETTER FOR YOU</strong><small>open it slowly, with a smile</small></span>
+    <span class="letter-button-copy"><strong>A LETTER FOR YOU</strong><small>open it slowly, with a smile</small>
+      <span class="motion-toast" id="motion-toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true">
+        <span class="motion-phone" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="7" y="3" width="12" height="20" rx="3"></rect><path d="M11 6h4M11 19h4M3.5 9a8 8 0 0 0 0 8M22.5 9a8 8 0 0 1 0 8"></path></svg></span>
+        <span id="motion-toast-text"></span>
+      </span>
+    </span>
   </button>
-</div>
-<div class="motion-toast" id="motion-toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true">
-  <span class="motion-phone" aria-hidden="true">
-    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="7" y="3" width="12" height="20" rx="3"></rect><path d="M11 6h4M11 19h4M3.5 9a8 8 0 0 0 0 8M22.5 9a8 8 0 0 1 0 8"></path></svg>
-  </span>
-  <span id="motion-toast-text"></span>
 </div>
 <div class="shake-shower" id="shake-shower" aria-hidden="true"></div>
 <div class="love-letter" id="love-letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" aria-hidden="true" hidden>
@@ -556,6 +617,23 @@
         <div class="letter-footer letter-reveal" style="--d:1160"><b>♥</b> Sealed with love &amp; a little bit of code <b>♥</b></div>
         <p class="letter-postscript letter-reveal" style="--d:1250"><b>P.S.</b> If home is where your favourite smile is, mine will always be right beside you.</p>
       </footer>
+      <aside class="together-timer" id="together-timer" aria-hidden="true" aria-labelledby="together-title">
+        <div class="timer-heading">
+          <svg class="timer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15.8 3 8.7C3 4 8.6 2 12 6.1 15.4 2 21 4 21 8.7 21 15.8 12 21 12 21Z"/></svg>
+          <h2 id="together-title">Our little forever</h2>
+        </div>
+        <span class="timer-date">Since 17 November 2021 · where forever began</span>
+        <div class="timer-grid" aria-hidden="true">
+          <div class="timer-unit"><strong class="timer-value" data-unit="years">00</strong><small>years</small></div>
+          <div class="timer-unit"><strong class="timer-value" data-unit="months">00</strong><small>months</small></div>
+          <div class="timer-unit"><strong class="timer-value" data-unit="days">00</strong><small>days</small></div>
+          <div class="timer-unit"><strong class="timer-value" data-unit="hours">00</strong><small>hours</small></div>
+          <div class="timer-unit"><strong class="timer-value" data-unit="minutes">00</strong><small>minutes</small></div>
+          <div class="timer-unit"><strong class="timer-value" data-unit="seconds">00</strong><small>seconds</small></div>
+        </div>
+        <div class="timer-footer" aria-hidden="true"><b id="together-total-days">0 days of us</b><i class="timer-diamond">✦</i><span>every second, still us.</span></div>
+        <p class="sr-only" id="together-summary"></p>
+      </aside>
     </div>
   </article>
 </div>
@@ -846,6 +924,7 @@ function hideLetterInvitation() {
   letterShell.setAttribute('aria-hidden', 'true');
   openLetterButton.tabIndex = -1;
   disarmShakeExperience();
+  stopTogetherTimer();
 }
 function makeLetterAmbience() {
   const layer = document.getElementById('letter-ambience');
@@ -879,6 +958,7 @@ function openLoveLetter() {
   letterDialog.hidden = false;
   letterDialog.setAttribute('aria-hidden', 'false');
   if (!document.querySelector('.ambient-petal')) makeLetterAmbience();
+  startTogetherTimer();
   requestAnimationFrame(() => requestAnimationFrame(() => letterDialog.classList.add('is-visible')));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   letterTimers.push(setTimeout(() => letterDialog.classList.add('is-opening'), reduced ? 30 : 420));
@@ -892,6 +972,7 @@ function openLoveLetter() {
 function closeLoveLetter(instant = false) {
   if (letterDialog.hidden) return;
   clearLetterTimers();
+  stopTogetherTimer();
   letterDialog.classList.remove('is-visible');
   letterPaper.setAttribute('aria-hidden', 'true');
   const finish = () => {
@@ -927,6 +1008,7 @@ let previousMotion = null, lastStrongMotionAt = 0, lastShakeAt = 0, motionToastT
 function showMotionToast(message, duration = 6500) {
   clearTimeout(motionToastTimer);
   motionToastText.textContent = message;
+  openLetterButton.classList.add('has-motion-toast');
   motionToast.classList.add('is-visible');
   motionToast.setAttribute('aria-hidden', 'false');
   motionToastTimer = setTimeout(() => {
@@ -937,6 +1019,7 @@ function showMotionToast(message, duration = 6500) {
 function hideMotionToast() {
   clearTimeout(motionToastTimer);
   motionToast.classList.remove('is-visible');
+  openLetterButton.classList.remove('has-motion-toast');
   motionToast.setAttribute('aria-hidden', 'true');
 }
 async function prepareShakeExperience() {
@@ -956,7 +1039,7 @@ function armShakeExperience() {
   shakeArmed = true;
   if (motionStatus === 'ready' && !shakeHintShown) {
     shakeHintShown = true;
-    showMotionToast('Shake your phone for a little flower shower ✿');
+    showMotionToast('Shake for a flower shower ✿', 5500);
   } else if (motionStatus === 'denied') {
     showMotionToast('Motion access is off — enable it to shake for flowers.', 5500);
   }
@@ -1012,7 +1095,58 @@ function makeShakeShower() {
     setTimeout(() => petal.remove(), (duration + delay + .2) * 1000);
   }
   showerLayer.appendChild(fragment);
-  showMotionToast('A little extra bloom, just for you ✿', 3800);
+  showMotionToast('A little extra bloom ✿', 3800);
+}
+
+// Our live "together since" timer. Months and years use calendar dates; the
+// smaller units use the precise local-time difference, so seconds always stay live.
+const TOGETHER_SINCE = new Date(2021, 10, 17, 0, 0, 0);
+const togetherTimer = document.getElementById('together-timer');
+const togetherTotalDays = document.getElementById('together-total-days');
+const togetherSummary = document.getElementById('together-summary');
+const timerFields = Object.fromEntries(Array.from(togetherTimer.querySelectorAll('[data-unit]'), (el) => [el.dataset.unit, el]));
+let togetherInterval = 0;
+
+function togetherElapsed(now = new Date()) {
+  if (now < TOGETHER_SINCE) return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalDays: 0 };
+  const cursor = new Date(TOGETHER_SINCE);
+  let wholeMonths = 0;
+  while (true) {
+    const next = new Date(cursor); next.setMonth(next.getMonth() + 1);
+    if (next > now) break;
+    cursor.setTime(next.getTime()); wholeMonths++;
+  }
+  let rest = now - cursor;
+  const days = Math.floor(rest / 86400000); rest -= days * 86400000;
+  const hours = Math.floor(rest / 3600000); rest -= hours * 3600000;
+  const minutes = Math.floor(rest / 60000); rest -= minutes * 60000;
+  return {
+    years: Math.floor(wholeMonths / 12), months: wholeMonths % 12, days, hours, minutes,
+    seconds: Math.floor(rest / 1000), totalDays: Math.floor((now - TOGETHER_SINCE) / 86400000),
+  };
+}
+function renderTogetherTimer() {
+  const elapsed = togetherElapsed();
+  Object.keys(timerFields).forEach((unit) => {
+    const value = String(elapsed[unit]).padStart(2, '0'), field = timerFields[unit];
+    if (field.textContent === value) return;
+    field.textContent = value;
+    field.classList.remove('timer-tick'); void field.offsetWidth; field.classList.add('timer-tick');
+  });
+  togetherTotalDays.textContent = `${elapsed.totalDays.toLocaleString('en-IN')} days of us`;
+  togetherSummary.textContent = `Together since 17 November 2021: ${elapsed.years} years, ${elapsed.months} months, ${elapsed.days} days, ${elapsed.hours} hours, ${elapsed.minutes} minutes and ${elapsed.seconds} seconds.`;
+}
+function startTogetherTimer() {
+  clearInterval(togetherInterval);
+  togetherTimer.classList.add('is-visible');
+  togetherTimer.setAttribute('aria-hidden', 'false');
+  renderTogetherTimer();
+  togetherInterval = setInterval(() => { if (!document.hidden) renderTogetherTimer(); }, 1000);
+}
+function stopTogetherTimer() {
+  clearInterval(togetherInterval); togetherInterval = 0;
+  togetherTimer.classList.remove('is-visible');
+  togetherTimer.setAttribute('aria-hidden', 'true');
 }
 
 // A short floral burst leaves the button as the portrait starts assembling.

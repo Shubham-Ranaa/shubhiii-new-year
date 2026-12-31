@@ -21,11 +21,23 @@ No Node.js? In VS Code, install the **Live Server** extension, right-click `inde
 ## Phone shake
 
 After the photo and bloom message appear, touch-screen phones show a small
-**“Shake your phone for a little flower shower”** toast. Shake twice for 42 softly
+**“Shake for a flower shower”** hint inside the letter button’s subtitle slot, with no
+floating overlay on the portrait. Shake twice for 42 softly
 falling flowers. A cooldown prevents accidental repeats, and shake is ignored while
 the letter is open. iPhone asks for motion access after the **Show** tap; motion
 sensors need HTTPS on a deployed site (or localhost). Desktop and reduced-motion
 users do not get the prompt.
+
+## Our little forever
+
+At the bottom of the opened letter, a rose-gold glass card shows a live relationship
+clock: years, calendar months, days, hours, minutes and seconds, plus the total
+number of days together. Numbers gently tick, a little heart beats and soft light
+passes over the card while the letter is open; closing the letter stops its clock.
+Reduced-motion users see the same live clock without these decorative animations.
+
+The start is **17 November 2021 at local midnight**. Edit `TOGETHER_SINCE` near
+the relationship-timer code in `index.html` to change it.
 
 ## Make it yours
 - Flower colours: edit `FLOWER_COLOURS`; the heart's border colour is `RIM_COLOUR`.
