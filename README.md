@@ -31,10 +31,11 @@ users do not get the prompt.
 ## Our little forever
 
 At the bottom of the opened letter, a rose-gold glass card shows a live relationship
-clock: years, calendar months, days, hours, minutes and seconds, plus the total
-number of days together. Numbers gently tick, a little heart beats and soft light
-passes over the card while the letter is open; closing the letter stops its clock.
-Reduced-motion users see the same live clock without these decorative animations.
+clock: years, calendar months, days, hours, minutes and seconds. Below it, seven
+total-time counters show months, weeks, days, hours, minutes, seconds and live
+milliseconds since the start date. Slower units update only when their value changes;
+milliseconds refresh continuously while the letter is open. Reduced-motion users see
+the same live clock without decorative animations; closing the letter stops its clock.
 
 The start is **17 November 2021 at local midnight**. Edit `TOGETHER_SINCE` near
 the relationship-timer code in `index.html` to change it.

@@ -397,62 +397,88 @@
     .love-letter.is-reading .ink-char { animation-delay: 0ms !important; animation-duration: .01ms !important; }
   }
 
-  /* The live relationship timer: a small piece of forever beside the portrait. */
+  /* A champagne-and-rose keepsake, designed to belong to the letter itself. */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .together-timer {
     position: relative; left: auto; bottom: auto; z-index: 1; flex: 0 0 auto;
-    box-sizing: border-box; width: 100%; min-width: 0; margin: 30px 0 5px; padding: 19px 25px 17px; overflow: hidden; isolation: isolate;
-    border: 1px solid rgba(255, 211, 222, .32); border-radius: 24px;
+    box-sizing: border-box; width: 100%; min-width: 0; margin: 30px 0 5px; padding: 22px 20px 19px; overflow: hidden; isolation: isolate;
+    border: 1px solid rgba(145, 86, 103, .28); border-radius: 23px;
     background:
-      radial-gradient(ellipse at 8% 0%, rgba(237, 169, 197, .16), transparent 53%),
-      radial-gradient(ellipse at 95% 100%, rgba(255, 209, 145, .1), transparent 50%),
-      linear-gradient(135deg, rgba(32, 13, 34, .9), rgba(43, 18, 38, .78));
-    backdrop-filter: blur(19px) saturate(1.15);
-    box-shadow: 0 20px 65px rgba(0, 0, 0, .5), inset 0 1px rgba(255, 239, 218, .16), 0 0 40px rgba(224, 125, 165, .08);
-    color: #fff4eb; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
-    transform: translateY(18px) scale(.97);
-    transition: opacity .9s ease, transform 1s cubic-bezier(.16, 1, .3, 1), visibility .9s;
+      radial-gradient(ellipse at 5% 0%, rgba(255, 255, 255, .9), transparent 54%),
+      radial-gradient(ellipse at 100% 100%, rgba(210, 168, 167, .19), transparent 55%),
+      linear-gradient(145deg, rgba(252, 240, 233, .96), rgba(246, 226, 229, .91));
+    backdrop-filter: blur(16px) saturate(.85);
+    box-shadow: 0 8px 24px rgba(89, 51, 62, .1), inset 0 1px rgba(255, 255, 255, .85), inset 0 0 0 5px rgba(255, 255, 255, .16);
+    color: #663b50; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(12px) scale(.985);
+    transition: opacity .8s ease, transform .95s cubic-bezier(.16, 1, .3, 1), visibility .8s;
   }
   .together-timer.is-visible { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
   .together-timer::before {
     content: ''; position: absolute; inset: -70% -25%; z-index: -1; pointer-events: none;
-    background: linear-gradient(110deg, transparent 41%, rgba(255, 231, 215, .09) 49%, transparent 57%);
-    transform: translateX(-45%); animation: timer-glimmer 7s ease-in-out infinite;
+    background: linear-gradient(110deg, transparent 41%, rgba(255, 255, 255, .55) 49%, transparent 57%);
+    transform: translateX(-45%); animation: timer-glimmer 10s ease-in-out infinite;
   }
   .together-timer::after {
-    content: ''; position: absolute; inset: 5px; z-index: -1; pointer-events: none;
-    border: 1px solid rgba(255, 226, 211, .08); border-radius: 19px;
+    content: ''; position: absolute; inset: 6px; z-index: -1; pointer-events: none;
+    border: 1px solid rgba(170, 120, 128, .15); border-radius: 17px;
   }
   .timer-heading { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .timer-heading h2 { margin: 0; color: #edc6d6; font: 500 10px/1.2 Montserrat, sans-serif; letter-spacing: .29em; text-transform: uppercase; }
-  .timer-heart { width: 19px; height: 19px; color: #e4a0b8; filter: drop-shadow(0 0 7px rgba(235, 144, 183, .65)); animation: timer-heartbeat 2.5s ease-in-out infinite; }
+  .timer-heading h2 { margin: 0; color: #733f56; font: 600 10px/1.3 Montserrat, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+  .timer-heart { width: 18px; height: 18px; color: #b15d7e; filter: drop-shadow(0 2px 4px rgba(180, 92, 127, .22)); animation: timer-heartbeat 2.8s ease-in-out infinite; }
   .timer-heart path { fill: currentColor; }
-  .timer-date { display: block; margin: 8px 0 17px; color: #c59bad; font: 500 9px/1.4 Montserrat, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
-  .timer-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
-  .timer-unit { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 7px; }
-  .timer-unit:not(:first-child)::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 6px; width: 1px; background: linear-gradient(transparent, rgba(234, 183, 201, .23), transparent); }
-  .timer-value {
-    display: inline-block; min-width: 1.5ch; color: #fff6eb; font: 500 32px/.95 'Cormorant Garamond', Georgia, serif;
-    font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(250, 194, 214, .18);
+  .timer-date { display: block; margin: 8px 0 17px; color: #916b7b; font: 500 8px/1.6 Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  .timer-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-block: 1px solid rgba(154, 100, 117, .15); background: rgba(255, 250, 246, .34);
   }
-  .timer-value.timer-tick { animation: timer-tick .5s cubic-bezier(.16, 1, .3, 1); }
-  .timer-unit small { color: #bd93a8; font: 500 8px/1 Montserrat, sans-serif; letter-spacing: .17em; text-transform: uppercase; }
-  .timer-footer { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 17px; }
-  .timer-footer b { color: #d6a0b8; font: 500 10px/1 Montserrat, sans-serif; letter-spacing: .08em; }
-  .timer-footer span { color: #e6c3d1; font: 500 17px/1 'Great Vibes', cursive; }
-  .timer-diamond { color: #e4c49d; font-size: 9px; }
-  @keyframes timer-tick { 0% { opacity: .25; transform: translateY(6px) scale(.88); filter: blur(3px); } 70% { opacity: 1; transform: translateY(-1px) scale(1.04); filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  .timer-unit { position: relative; display: grid; min-width: 0; justify-items: center; gap: 6px; padding: 11px 3px 10px; }
+  .timer-unit:not(:first-child)::before { content: ''; position: absolute; left: 0; top: 11px; bottom: 10px; width: 1px; background: linear-gradient(transparent, rgba(143, 87, 106, .19), transparent); }
+  .timer-value {
+    display: inline-block; min-width: 1.5ch; color: #6f3d55; font: 600 clamp(27px, 7vw, 33px)/.95 'Cormorant Garamond', Georgia, serif;
+    font-variant-numeric: tabular-nums; text-shadow: 0 1px rgba(255, 255, 255, .7);
+  }
+  .timer-value.timer-tick { animation: timer-tick .45s cubic-bezier(.16, 1, .3, 1); }
+  .timer-unit small { color: #906d7c; font: 600 7px/1 Montserrat, sans-serif; letter-spacing: .075em; text-transform: uppercase; }
+  .timer-footer { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+  .timer-footer b { color: #967080; font: 500 10px/1 Montserrat, sans-serif; letter-spacing: .08em; }
+  .timer-footer span { color: #925b75; font: 500 19px/1.1 'Great Vibes', cursive; }
+  .total-time-heading {
+    display: flex; align-items: center; gap: 9px; margin: 19px 0 12px; padding-top: 17px;
+    border-top: 1px solid rgba(160, 109, 123, .12); color: #896276;
+    font: 600 8px/1.5 Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  }
+  .total-time-heading::before, .total-time-heading::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(165, 112, 127, .27)); }
+  .total-time-heading::after { transform: rotate(180deg); }
+  .total-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .total-time-cell {
+    min-width: 0; padding: 9px 7px 8px; border: 1px solid rgba(145, 91, 110, .14); border-radius: 12px;
+    background: linear-gradient(145deg, rgba(255, 253, 250, .63), rgba(248, 228, 235, .35));
+    box-shadow: inset 0 1px rgba(255, 255, 255, .7), 0 2px 4px rgba(110, 68, 77, .025); text-align: center;
+  }
+  .total-time-value { display: block; overflow-wrap: anywhere; color: #74445b; font: 600 22px/1.05 'Cormorant Garamond', Georgia, serif; font-variant-numeric: tabular-nums; }
+  .total-time-cell small { display: block; margin-top: 4px; color: #8e6e7b; font: 500 7.5px/1.3 Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  .total-time-cell.total-milliseconds { grid-column: 1 / -1; border-color: rgba(160, 91, 120, .2); background: linear-gradient(110deg, rgba(248, 222, 231, .5), rgba(255, 249, 239, .62), rgba(248, 222, 231, .5)); }
+  .total-milliseconds .total-time-value { color: #8b4e6b; font-size: clamp(22px, 4.8vw, 27px); }
+  .timer-diamond { color: #b89372; font-size: 8px; }
+  @keyframes timer-tick { 0% { opacity: .35; transform: translateY(4px) scale(.94); filter: blur(2px); } 75% { opacity: 1; transform: translateY(0) scale(1.025); filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes timer-glimmer { 0%, 30% { transform: translateX(-45%); } 68%, 100% { transform: translateX(45%); } }
-  @keyframes timer-heartbeat { 0%, 45%, 100% { transform: scale(1); } 12% { transform: scale(1.16); } 24% { transform: scale(.98); } }
+  @keyframes timer-heartbeat { 0%, 45%, 100% { transform: scale(1); } 12% { transform: scale(1.12); } 24% { transform: scale(.99); } }
   @media (max-width: 700px) {
-    .together-timer { margin: 27px 0 3px; padding: 17px 12px 15px; border-radius: 21px; }
-    .timer-heading h2 { font-size: 9px; letter-spacing: .23em; }
-    .timer-date { margin-bottom: 15px; font-size: 8px; }
-    .timer-value { font-size: 29px; }
-    .timer-unit { padding: 0 3px; gap: 6px; }
-    .timer-unit small { font-size: 7px; letter-spacing: .08em; }
-    .timer-footer { margin-top: 14px; flex-wrap: wrap; gap: 5px; }
-    .timer-footer span { font-size: 16px; }
+    .together-timer { margin: 27px 0 3px; padding: 19px 13px 17px; border-radius: 21px; }
+    .timer-heading h2 { font-size: 9px; letter-spacing: .2em; }
+    .timer-date { margin-bottom: 15px; font-size: 7.5px; letter-spacing: .095em; }
+    .timer-unit { padding-inline: 2px; }
+    .timer-footer span { font-size: 18px; }
+  }
+  @media (max-width: 340px) {
+    .together-timer { padding-inline: 10px; }
+    .timer-heading h2 { font-size: 8px; letter-spacing: .16em; }
+    .timer-date { font-size: 6.8px; letter-spacing: .07em; }
+    .timer-unit small { font-size: 6.3px; letter-spacing: .03em; }
+    .total-time-heading { gap: 6px; font-size: 7px; letter-spacing: .075em; }
+    .total-time-value { font-size: 21px; }
+    .total-milliseconds .total-time-value { font-size: 23px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .together-timer::before, .timer-heart, .timer-value.timer-tick { animation: none !important; }
@@ -631,7 +657,17 @@
           <div class="timer-unit"><strong class="timer-value" data-unit="minutes">00</strong><small>minutes</small></div>
           <div class="timer-unit"><strong class="timer-value" data-unit="seconds">00</strong><small>seconds</small></div>
         </div>
-        <div class="timer-footer" aria-hidden="true"><b id="together-total-days">0 days of us</b><i class="timer-diamond">✦</i><span>every second, still us.</span></div>
+        <div class="total-time-heading" aria-hidden="true">All this time, in every unit</div>
+      <div class="total-time-grid" aria-hidden="true">
+        <div class="total-time-cell"><strong class="total-time-value" data-total="totalMonths">0</strong><small>months</small></div>
+        <div class="total-time-cell"><strong class="total-time-value" data-total="totalWeeks">0</strong><small>weeks</small></div>
+        <div class="total-time-cell"><strong class="total-time-value" id="together-total-days" data-total="totalDays">0</strong><small>days</small></div>
+        <div class="total-time-cell"><strong class="total-time-value" data-total="totalHours">0</strong><small>hours</small></div>
+        <div class="total-time-cell"><strong class="total-time-value" data-total="totalMinutes">0</strong><small>minutes</small></div>
+        <div class="total-time-cell"><strong class="total-time-value" data-total="totalSeconds">0</strong><small>seconds</small></div>
+        <div class="total-time-cell total-milliseconds"><strong class="total-time-value" data-total="totalMilliseconds">0</strong><small>milliseconds of us</small></div>
+      </div>
+      <div class="timer-footer" aria-hidden="true"><i class="timer-diamond">✦</i><span>every moment, still us.</span><i class="timer-diamond">✦</i></div>
         <p class="sr-only" id="together-summary"></p>
       </aside>
     </div>
@@ -1102,13 +1138,15 @@ function makeShakeShower() {
 // smaller units use the precise local-time difference, so seconds always stay live.
 const TOGETHER_SINCE = new Date(2021, 10, 17, 0, 0, 0);
 const togetherTimer = document.getElementById('together-timer');
-const togetherTotalDays = document.getElementById('together-total-days');
+const totalTimeFields = Object.fromEntries(Array.from(togetherTimer.querySelectorAll('[data-total]'), (el) => [el.dataset.total, el]));
+const totalTimeFormat = new Intl.NumberFormat('en-US');
 const togetherSummary = document.getElementById('together-summary');
 const timerFields = Object.fromEntries(Array.from(togetherTimer.querySelectorAll('[data-unit]'), (el) => [el.dataset.unit, el]));
 let togetherInterval = 0;
 
 function togetherElapsed(now = new Date()) {
-  if (now < TOGETHER_SINCE) return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalDays: 0 };
+  if (now < TOGETHER_SINCE) return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalMonths: 0, totalWeeks: 0, totalDays: 0, totalHours: 0, totalMinutes: 0, totalSeconds: 0, totalMilliseconds: 0 };
+  const elapsedMilliseconds = now - TOGETHER_SINCE;
   const cursor = new Date(TOGETHER_SINCE);
   let wholeMonths = 0;
   while (true) {
@@ -1122,7 +1160,13 @@ function togetherElapsed(now = new Date()) {
   const minutes = Math.floor(rest / 60000); rest -= minutes * 60000;
   return {
     years: Math.floor(wholeMonths / 12), months: wholeMonths % 12, days, hours, minutes,
-    seconds: Math.floor(rest / 1000), totalDays: Math.floor((now - TOGETHER_SINCE) / 86400000),
+    seconds: Math.floor(rest / 1000),
+    totalMonths: wholeMonths, totalWeeks: Math.floor(elapsedMilliseconds / 604800000),
+    totalDays: Math.floor(elapsedMilliseconds / 86400000),
+    totalHours: Math.floor(elapsedMilliseconds / 3600000),
+    totalMinutes: Math.floor(elapsedMilliseconds / 60000),
+    totalSeconds: Math.floor(elapsedMilliseconds / 1000),
+    totalMilliseconds: elapsedMilliseconds,
   };
 }
 function renderTogetherTimer() {
@@ -1133,15 +1177,19 @@ function renderTogetherTimer() {
     field.textContent = value;
     field.classList.remove('timer-tick'); void field.offsetWidth; field.classList.add('timer-tick');
   });
-  togetherTotalDays.textContent = `${elapsed.totalDays.toLocaleString('en-IN')} days of us`;
-  togetherSummary.textContent = `Together since 17 November 2021: ${elapsed.years} years, ${elapsed.months} months, ${elapsed.days} days, ${elapsed.hours} hours, ${elapsed.minutes} minutes and ${elapsed.seconds} seconds.`;
+  Object.keys(totalTimeFields).forEach((unit) => {
+    const value = totalTimeFormat.format(elapsed[unit]);
+    if (totalTimeFields[unit].textContent !== value) totalTimeFields[unit].textContent = value;
+  });
+  const summary = `Together since 17 November 2021: ${elapsed.years} years, ${elapsed.months} months, ${elapsed.days} days, ${elapsed.hours} hours, ${elapsed.minutes} minutes and ${elapsed.seconds} seconds.`;
+  if (togetherSummary.textContent !== summary) togetherSummary.textContent = summary;
 }
 function startTogetherTimer() {
   clearInterval(togetherInterval);
   togetherTimer.classList.add('is-visible');
   togetherTimer.setAttribute('aria-hidden', 'false');
   renderTogetherTimer();
-  togetherInterval = setInterval(() => { if (!document.hidden) renderTogetherTimer(); }, 1000);
+  togetherInterval = setInterval(() => { if (!document.hidden) renderTogetherTimer(); }, 50);
 }
 function stopTogetherTimer() {
   clearInterval(togetherInterval); togetherInterval = 0;
